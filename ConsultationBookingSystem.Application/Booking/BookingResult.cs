@@ -10,7 +10,7 @@ public class BookingResult
     
     public Guid LecturertId { get; set; }
     
-    public DateTime ConsultationDate { get; set; }
+    public DateOnly ConsultationDate { get; set; }
     
     public int DurationMinutes { get; set; }
     

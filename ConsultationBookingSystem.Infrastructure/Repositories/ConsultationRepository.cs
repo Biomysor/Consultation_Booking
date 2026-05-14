@@ -22,12 +22,22 @@ public class ConsultationRepository : IConsultationRepository
     public async Task<Consultation?> GetByStudentLecturerAndDateAsync(
         Guid studentId,
         Guid lecturerId,
-        DateTime consultationDate)
+        DateOnly consultationDate)
     {
         return await _dbContext.Consultations
             .FirstOrDefaultAsync(consultation =>
                 consultation.StudentId == studentId &&
                 consultation.LecturerId == lecturerId &&
                 consultation.ConsultationDate == consultationDate);
+    }
+
+    public async Task<List<Consultation>> GetByLecturerIdOrderedByPriorityAsync(Guid lecturerId)
+    {
+        return await _dbContext.Consultations
+            .Where(c => c.LecturerId == lecturerId)
+            .OrderByDescending(c => c.Priority)
+            .ThenBy(c => c.CreatedAt)
+            .ThenBy(c => c.DurationMinutes)
+            .ToListAsync();
     }
 }

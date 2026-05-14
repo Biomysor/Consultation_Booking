@@ -19,10 +19,28 @@ public class BookingController : ControllerBase
 
     [Authorize(Roles = UserRole.Student)]
     [HttpPost("make-booking")]
-    public async Task<IActionResult> Booking([FromBody] MarkAbsentRequest request)
+    public async Task<IActionResult> Booking([FromBody] BookingRequest request)
+    {
+        var result = await _bookingService.MakeBookingAsync(request);
+
+        return Ok(result);
+    }
+    
+    [Authorize(Roles = UserRole.Lecturer)]
+    [HttpPost("mark-absent")]
+    public async Task<IActionResult> MarkAbsent([FromBody] MarkAbsentRequest request)
     {
         var result = await _bookingService.MarkAbsentAsync(request);
 
+        return Ok(result);
+    }
+
+    [Authorize(Roles = UserRole.Lecturer)]
+    [HttpGet("bookings")]
+    public async Task<IActionResult> GetBookings()
+    {
+        var result = await _bookingService.GetAllLecturersAsync();
+        
         return Ok(result);
     }
 }

@@ -12,7 +12,8 @@ public class ConsultationConfiguration : IEntityTypeConfiguration<Consultation>
 
         builder.HasKey(consultation => consultation.Id);
 
-        builder.Property(consultation => consultation.ConsultationDate)
+        builder.Property(c => c.ConsultationDate)
+            .HasColumnType("date")
             .IsRequired();
 
         builder.Property(consultation => consultation.DurationMinutes)

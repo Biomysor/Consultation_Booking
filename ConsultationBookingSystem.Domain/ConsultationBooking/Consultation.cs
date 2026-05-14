@@ -11,7 +11,7 @@ public class Consultation
 
     public Guid LecturerId { get; set; }
 
-    public DateTime ConsultationDate { get; set; }
+    public DateOnly ConsultationDate { get; set; }
 
     public int DurationMinutes { get; set; }
 

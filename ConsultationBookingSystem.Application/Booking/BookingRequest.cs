@@ -4,11 +4,9 @@ namespace ConsultationBookingSystem.Application.Booking;
 
 public class BookingRequest
 {
-    public Guid StudentId { get; set; }
+    public string LecturerEmail { get; set; } = string.Empty;
     
-    public Guid LecturertId { get; set; }
-    
-    public DateTime ConsultationDate { get; set; }
+    public DateOnly ConsultationDate { get; set; }
     
     public int DurationMinutes { get; set; }
     

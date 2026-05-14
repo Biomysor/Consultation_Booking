@@ -8,5 +8,6 @@ public interface IConsultationRepository
     Task<Consultation?> GetByStudentLecturerAndDateAsync(
         Guid studentId,
         Guid lecturerId,
-        DateTime consultationDate);
+        DateOnly consultationDate);
+    Task<List<Consultation>> GetByLecturerIdOrderedByPriorityAsync(Guid lecturerId);
 }

@@ -30,4 +30,21 @@ public class UserLookupService : IUserLookupService
             FullName = user.FullName
         };
     }
+
+    public async Task<UserLookupResult?> GetByUserIdAsync(string userId)
+    {    
+        var user = await _userManager.FindByIdAsync(userId);
+
+        if (user is null)
+        {
+            return null;
+        }
+
+        return new UserLookupResult
+        {
+            UserId = user.Id,
+            Email = user.Email ?? string.Empty,
+            FullName = user.FullName
+        };
+    }
 }

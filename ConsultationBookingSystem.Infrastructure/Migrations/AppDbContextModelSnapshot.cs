@@ -31,8 +31,8 @@ namespace ConsultationBookingSystem.Infrastructure.Migrations
                     b.Property<int>("Category")
                         .HasColumnType("int");
 
-                    b.Property<DateTime>("ConsultationDate")
-                        .HasColumnType("datetime2");
+                    b.Property<DateOnly>("ConsultationDate")
+                        .HasColumnType("date");
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");

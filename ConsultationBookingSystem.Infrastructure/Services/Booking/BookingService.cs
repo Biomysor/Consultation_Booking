@@ -36,14 +36,21 @@ public class BookingService : IBookingService
 
     public async Task<BookingResult> MakeBookingAsync(BookingRequest request)
     {
-        var student = await _studentRepository.GetByIdAsync(request.StudentId);
+        var studentUserId  = _currentUserService.GetUserId();
+
+        if (string.IsNullOrWhiteSpace(studentUserId))
+        {
+            throw new InvalidOperationException("User is not authenticated.");
+        }
+        
+        var student = await _studentRepository.GetByUserIdAsync(studentUserId);
 
         if (student is null)
         {
-            throw new InvalidOperationException("not found");
+            throw new InvalidOperationException("Student profile not found.");
         }
 
-        var lecturer = await _lecturerRepository.GetByIdAsync(request.LecturertId);
+        var lecturer = await _lecturerRepository.GetByEmailAsync(request.LecturerEmail);
         
         if (lecturer is null)
         {
@@ -55,8 +62,8 @@ public class BookingService : IBookingService
         var consultation = new Consultation
         {
             Id = Guid.NewGuid(),
-            StudentId = request.StudentId,
-            LecturerId = request.LecturertId,
+            StudentId = student.Id,
+            LecturerId = lecturer.Id,
             ConsultationDate =  request.ConsultationDate,
             DurationMinutes = request.DurationMinutes,
             Category = request.Category,
@@ -153,4 +160,52 @@ public class BookingService : IBookingService
         HasPenalty = student.HasPenalty
     };
 }
+
+    public async Task<List<LecturerBookingResponse>> GetAllLecturersAsync()
+    {
+        var lecturerUserId = _currentUserService.GetUserId();
+
+        if (string.IsNullOrWhiteSpace(lecturerUserId))
+        {
+            throw new InvalidOperationException("User is not authenticated.");
+        }
+
+        var lecturer = await _lecturerRepository.GetByUserIdAsync(lecturerUserId);
+
+        if (lecturer is null)
+        {
+            throw new InvalidOperationException("Lecturer profile not found.");
+        }
+
+        var consultations = await _consultationRepository
+            .GetByLecturerIdOrderedByPriorityAsync(lecturer.Id);
+
+        var result = new List<LecturerBookingResponse>();
+
+        foreach (var consultation in consultations)
+        {
+            var student = await _studentRepository.GetByIdAsync(consultation.StudentId);
+
+            if (student is null)
+            {
+                continue;
+            }
+
+            var studentUser = await _userLookupService.GetByUserIdAsync(student.UserId);
+
+            result.Add(new LecturerBookingResponse
+            {
+                ConsultationId = consultation.Id,
+                StudentEmail = studentUser?.Email ?? string.Empty,
+                StudentFullName = studentUser?.FullName ?? string.Empty,
+                ConsultationDate = consultation.ConsultationDate,
+                DurationMinutes = consultation.DurationMinutes,
+                Category = consultation.Category,
+                Status = consultation.Status,
+                Priority = consultation.Priority
+            });
+        }
+
+        return result;
+    }
 }
