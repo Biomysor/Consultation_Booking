@@ -19,15 +19,9 @@ public class UnitOfWorkTests
 
         var unitOfWork = new UnitOfWork(context);
 
-        var student = new Student
-        {
-            Id = Guid.NewGuid(),
-            UserId = "student-user-id",
-            GroupName = "IC-33",
-            AbsenceCount = 0,
-            HasPenalty = false,
-            CreatedAt = DateTime.UtcNow
-        };
+        var student = Student.Create(
+            "student-user-id",
+            "IC-33");
 
         context.Students.Add(student);
 
@@ -39,5 +33,9 @@ public class UnitOfWorkTests
             .FirstOrDefaultAsync(x => x.Id == student.Id);
 
         savedStudent.Should().NotBeNull();
+        savedStudent!.UserId.Should().Be("student-user-id");
+        savedStudent.GroupName.Should().Be("IC-33");
+        savedStudent.AbsenceCount.Should().Be(0);
+        savedStudent.HasPenalty.Should().BeFalse();
     }
 }

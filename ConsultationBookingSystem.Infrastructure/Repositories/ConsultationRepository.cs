@@ -1,4 +1,6 @@
-﻿using ConsultationBookingSystem.Application.Interfaces.Repositories;
+﻿using Ardalis.Specification;
+using Ardalis.Specification.EntityFrameworkCore;
+using ConsultationBookingSystem.Application.Interfaces.Repositories;
 using ConsultationBookingSystem.Domain.ConsultationBooking;
 using ConsultationBookingSystem.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
@@ -25,19 +27,19 @@ public class ConsultationRepository : IConsultationRepository
         DateOnly consultationDate)
     {
         return await _dbContext.Consultations
-            .FirstOrDefaultAsync(consultation =>
-                consultation.StudentId == studentId &&
-                consultation.LecturerId == lecturerId &&
-                consultation.ConsultationDate == consultationDate);
+            .FirstOrDefaultAsync(c =>
+                c.StudentId == studentId &&
+                c.LecturerId == lecturerId &&
+                c.ConsultationDate == consultationDate);
     }
 
-    public async Task<List<Consultation>> GetByLecturerIdOrderedByPriorityAsync(Guid lecturerId)
+    public async Task<List<Consultation>> ListAsync(
+        ISpecification<Consultation> specification)
     {
-        return await _dbContext.Consultations
-            .Where(c => c.LecturerId == lecturerId)
-            .OrderByDescending(c => c.Priority)
-            .ThenBy(c => c.CreatedAt)
-            .ThenBy(c => c.DurationMinutes)
-            .ToListAsync();
+        var query = SpecificationEvaluator.Default.GetQuery(
+            _dbContext.Consultations.AsQueryable(),
+            specification);
+
+        return await query.ToListAsync();
     }
 }

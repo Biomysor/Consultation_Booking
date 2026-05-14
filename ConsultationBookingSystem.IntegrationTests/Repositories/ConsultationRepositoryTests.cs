@@ -1,4 +1,5 @@
-﻿using ConsultationBookingSystem.Domain.ConsultationBooking;
+﻿using ConsultationBookingSystem.Application.Specifications.Consultations;
+using ConsultationBookingSystem.Domain.ConsultationBooking;
 using ConsultationBookingSystem.Infrastructure.Persistence;
 using ConsultationBookingSystem.Infrastructure.Repositories;
 using FluentAssertions;
@@ -9,7 +10,7 @@ namespace ConsultationBookingSystem.IntegrationTests;
 public class ConsultationRepositoryTests
 {
     [Fact]
-    public async Task GetByLecturerIdOrderedByPriorityAsync_ShouldReturnConsultationsOrderedByPriority()
+    public async Task ListAsync_ShouldReturnConsultationsOrderedByPriority_WhenUsingLecturerBookingsSpecification()
     {
         var options = new DbContextOptionsBuilder<AppDbContext>()
             .UseInMemoryDatabase(Guid.NewGuid().ToString())
@@ -18,32 +19,23 @@ public class ConsultationRepositoryTests
         await using var context = new AppDbContext(options);
 
         var lecturerId = Guid.NewGuid();
+        var studentId = Guid.NewGuid();
 
-        var lowPriorityConsultation = new Consultation
-        {
-            Id = Guid.NewGuid(),
-            LecturerId = lecturerId,
-            StudentId = Guid.NewGuid(),
-            ConsultationDate = new DateOnly(2026, 5, 15),
-            DurationMinutes = 30,
-            Category = ConsultationCategory.Theory,
-            Status = BookingStatus.Pending,
-            Priority = 70,
-            CreatedAt = DateTime.UtcNow
-        };
+        var lowPriorityConsultation = Consultation.Create(
+            studentId,
+            lecturerId,
+            new DateOnly(2026, 5, 15),
+            30,
+            ConsultationCategory.Theory,
+            70);
 
-        var highPriorityConsultation = new Consultation
-        {
-            Id = Guid.NewGuid(),
-            LecturerId = lecturerId,
-            StudentId = Guid.NewGuid(),
-            ConsultationDate = new DateOnly(2026, 5, 14),
-            DurationMinutes = 20,
-            Category = ConsultationCategory.LabPassing,
-            Status = BookingStatus.Pending,
-            Priority = 280,
-            CreatedAt = DateTime.UtcNow
-        };
+        var highPriorityConsultation = Consultation.Create(
+            studentId,
+            lecturerId,
+            new DateOnly(2026, 5, 14),
+            20,
+            ConsultationCategory.LabPassing,
+            280);
 
         context.Consultations.AddRange(
             lowPriorityConsultation,
@@ -53,11 +45,58 @@ public class ConsultationRepositoryTests
 
         var repository = new ConsultationRepository(context);
 
-        var result = await repository.GetByLecturerIdOrderedByPriorityAsync(lecturerId);
+        var specification = new LecturerBookingsByPrioritySpecification(lecturerId);
+
+        var result = await repository.ListAsync(specification);
 
         result.Should().HaveCount(2);
         result[0].Priority.Should().Be(280);
         result[1].Priority.Should().Be(70);
+    }
+
+    [Fact]
+    public async Task ListAsync_ShouldOrderByConsultationDate_WhenPriorityIsEqual()
+    {
+        var options = new DbContextOptionsBuilder<AppDbContext>()
+            .UseInMemoryDatabase(Guid.NewGuid().ToString())
+            .Options;
+
+        await using var context = new AppDbContext(options);
+
+        var lecturerId = Guid.NewGuid();
+        var studentId = Guid.NewGuid();
+
+        var laterConsultation = Consultation.Create(
+            studentId,
+            lecturerId,
+            new DateOnly(2026, 5, 20),
+            30,
+            ConsultationCategory.LabPassing,
+            270);
+
+        var earlierConsultation = Consultation.Create(
+            studentId,
+            lecturerId,
+            new DateOnly(2026, 5, 14),
+            30,
+            ConsultationCategory.LabPassing,
+            270);
+
+        context.Consultations.AddRange(
+            laterConsultation,
+            earlierConsultation);
+
+        await context.SaveChangesAsync();
+
+        var repository = new ConsultationRepository(context);
+
+        var specification = new LecturerBookingsByPrioritySpecification(lecturerId);
+
+        var result = await repository.ListAsync(specification);
+
+        result.Should().HaveCount(2);
+        result[0].Id.Should().Be(earlierConsultation.Id);
+        result[1].Id.Should().Be(laterConsultation.Id);
     }
 
     [Fact]
@@ -73,18 +112,13 @@ public class ConsultationRepositoryTests
         var lecturerId = Guid.NewGuid();
         var consultationDate = new DateOnly(2026, 5, 14);
 
-        var consultation = new Consultation
-        {
-            Id = Guid.NewGuid(),
-            StudentId = studentId,
-            LecturerId = lecturerId,
-            ConsultationDate = consultationDate,
-            DurationMinutes = 30,
-            Category = ConsultationCategory.LabPassing,
-            Status = BookingStatus.Pending,
-            Priority = 270,
-            CreatedAt = DateTime.UtcNow
-        };
+        var consultation = Consultation.Create(
+            studentId,
+            lecturerId,
+            consultationDate,
+            30,
+            ConsultationCategory.LabPassing,
+            270);
 
         context.Consultations.Add(consultation);
         await context.SaveChangesAsync();

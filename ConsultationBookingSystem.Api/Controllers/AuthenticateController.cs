@@ -1,6 +1,8 @@
-﻿using ConsultationBookingSystem.Application.Authentication.Login;
-using ConsultationBookingSystem.Application.Authentication.Register;
-using ConsultationBookingSystem.Application.Interfaces.Authinticate;
+﻿using ConsultationBookingSystem.Application.Authentication.Commands.Register;
+using ConsultationBookingSystem.Application.Authentication.Queries;
+using ConsultationBookingSystem.Contracts.Authintication;
+using MapsterMapper;
+using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -11,11 +13,14 @@ namespace ConsultationBookingSystem.Api.Controllers;
 [AllowAnonymous]
 public class AuthenticateController : ControllerBase
 {
-    private readonly IAuthService _authService;
+    private readonly IMapper _mapper;
+    private readonly ISender _sender;
+
     
-    public AuthenticateController(IAuthService authService)
+    public AuthenticateController(IMapper mapper, ISender sender)
     {
-        _authService = authService;
+        _mapper = mapper;
+        _sender = sender;
     }
     
     [HttpPost("register")]
@@ -23,8 +28,10 @@ public class AuthenticateController : ControllerBase
     {
         try
         {
-            var response = await _authService.Register(request);
-            return Ok(response);
+           var command = _mapper.Map<RegisterCommand>(request);
+           var result = await _sender.Send(command);
+           
+           return Ok(result);
         }
         catch (InvalidOperationException ex)
         {
@@ -40,8 +47,10 @@ public class AuthenticateController : ControllerBase
     {
         try
         {
-            var responce = await _authService.Login(request);
-            return Ok(responce);
+            var query = _mapper.Map<LoginQuery>(request);
+            var result = await _sender.Send(query);
+            
+            return Ok(result);
         }
         catch (InvalidOperationException ex)
         {

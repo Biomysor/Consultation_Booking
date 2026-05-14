@@ -1,0 +1,26 @@
+@startuml UML_Deployment_Diagram
+
+title UML Deployment Diagram - Consultation Booking System
+
+node "Client Machine" {
+    artifact "Browser / Swagger UI" as Browser
+}
+
+node "Application Server" {
+    artifact "ASP.NET Core Web API" as Api
+    artifact "Application Layer" as Application
+    artifact "Domain Layer" as Domain
+    artifact "Infrastructure Layer" as Infrastructure
+}
+
+database "SQL Server" {
+    artifact "ConsultationBookingDb" as Database
+}
+
+Browser --> Api : HTTPS / JSON
+Api --> Application : MediatR commands and queries
+Application --> Domain : Domain entities and business rules
+Application --> Infrastructure : Interfaces resolved by DI
+Infrastructure --> Database : EF Core / SQL
+
+@enduml

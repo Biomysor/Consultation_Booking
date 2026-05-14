@@ -1,0 +1,53 @@
+@startuml Component
+
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Component.puml
+
+title C4 Level 3 - Component Diagram
+
+Container_Boundary(api, "ASP.NET Core Web API") {
+    Component(authController, "AuthenticateController", "ASP.NET Core Controller", "Handles register and login requests.")
+    Component(roleController, "RoleController", "ASP.NET Core Controller", "Handles role creation and role assignment.")
+    Component(bookingController, "BookingController", "ASP.NET Core Controller", "Handles booking, absence marking and lecturer booking list.")
+}
+
+Container_Boundary(application, "Application Layer") {
+    Component(registerHandler, "RegisterCommandHandler", "MediatR Handler", "Handles user registration.")
+    Component(loginHandler, "LoginCommandHandler", "MediatR Handler", "Handles user login.")
+    Component(addRoleHandler, "AddRoleCommandHandler", "MediatR Handler", "Handles role creation.")
+    Component(assignRoleHandler, "AssignRoleCommandHandler", "MediatR Handler", "Assigns roles and creates profiles.")
+    Component(bookingHandler, "BookingCommandHandler", "MediatR Handler", "Creates consultation booking.")
+    Component(markAbsentHandler, "MarkAbsentCommandHandler", "MediatR Handler", "Marks student absence.")
+    Component(getLecturerBookingsHandler, "GetLecturerBookingsQueryHandler", "MediatR Handler", "Returns lecturer bookings.")
+    Component(specification, "LecturerBookingsByPrioritySpecification", "Ardalis Specification", "Encapsulates filtering and sorting rules.")
+}
+
+Container_Boundary(infrastructure, "Infrastructure Layer") {
+    Component(identityService, "IdentityService", "Infrastructure Service", "Implements registration and login using ASP.NET Identity.")
+    Component(roleIdentityService, "RoleIdentityService", "Infrastructure Service", "Implements role operations using ASP.NET Identity.")
+    Component(repositories, "Repositories", "EF Core Repositories", "Persist and load domain entities.")
+    Component(dbContext, "AppDbContext", "EF Core DbContext", "Database access.")
+    Component(jwt, "JwtTokenGenerator", "JWT Service", "Generates JWT access tokens.")
+}
+
+Rel(authController, registerHandler, "Sends RegisterCommand")
+Rel(authController, loginHandler, "Sends LoginCommand")
+Rel(roleController, addRoleHandler, "Sends AddRoleCommand")
+Rel(roleController, assignRoleHandler, "Sends AssignRoleCommand")
+Rel(bookingController, bookingHandler, "Sends BookingCommand")
+Rel(bookingController, markAbsentHandler, "Sends MarkAbsentCommand")
+Rel(bookingController, getLecturerBookingsHandler, "Sends GetLecturerBookingsQuery")
+
+Rel(registerHandler, identityService, "Uses IIdentityService")
+Rel(loginHandler, identityService, "Uses IIdentityService")
+Rel(addRoleHandler, roleIdentityService, "Uses IRoleIdentityService")
+Rel(assignRoleHandler, roleIdentityService, "Uses IRoleIdentityService")
+Rel(assignRoleHandler, repositories, "Creates Student/Lecturer profiles")
+Rel(bookingHandler, repositories, "Creates Consultation")
+Rel(markAbsentHandler, repositories, "Loads and updates Consultation/Student")
+Rel(getLecturerBookingsHandler, specification, "Uses")
+Rel(getLecturerBookingsHandler, repositories, "Loads filtered consultations")
+
+Rel(repositories, dbContext, "Uses")
+Rel(identityService, jwt, "Uses")
+
+@enduml

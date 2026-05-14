@@ -26,13 +26,9 @@ public class LecturerRepositoryTests
             FullName = "Lecturer Test"
         };
 
-        var lecturer = new Lecturer
-        {
-            Id = Guid.NewGuid(),
-            UserId = user.Id,
-            Department = "Computer Science",
-            CreatedAt = DateTime.UtcNow
-        };
+        var lecturer = Lecturer.Create(
+            user.Id,
+            "Computer Science");
 
         context.Users.Add(user);
         context.Lecturers.Add(lecturer);
@@ -46,6 +42,7 @@ public class LecturerRepositoryTests
         result.Should().NotBeNull();
         result!.Id.Should().Be(lecturer.Id);
         result.UserId.Should().Be(user.Id);
+        result.Department.Should().Be("Computer Science");
     }
 
     [Fact]
@@ -57,13 +54,9 @@ public class LecturerRepositoryTests
 
         await using var context = new AppDbContext(options);
 
-        var lecturer = new Lecturer
-        {
-            Id = Guid.NewGuid(),
-            UserId = "lecturer-user-id",
-            Department = "Computer Science",
-            CreatedAt = DateTime.UtcNow
-        };
+        var lecturer = Lecturer.Create(
+            "lecturer-user-id",
+            "Computer Science");
 
         context.Lecturers.Add(lecturer);
         await context.SaveChangesAsync();
@@ -74,5 +67,7 @@ public class LecturerRepositoryTests
 
         result.Should().NotBeNull();
         result!.Id.Should().Be(lecturer.Id);
+        result.UserId.Should().Be("lecturer-user-id");
+        result.Department.Should().Be("Computer Science");
     }
 }

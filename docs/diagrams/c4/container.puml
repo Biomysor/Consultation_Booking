@@ -1,0 +1,31 @@
+@startuml Container
+
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+
+title C4 Level 2 - Container Diagram
+
+Person(student, "Student")
+Person(lecturer, "Lecturer")
+Person(admin, "Admin")
+
+System_Boundary(systemBoundary, "Consultation Booking System") {
+    Container(api, "ASP.NET Core Web API", ".NET 9", "Receives HTTP requests, maps DTOs to commands and queries, sends them through MediatR.")
+    Container(application, "Application Layer", ".NET Class Library", "Contains CQRS commands, queries, handlers, interfaces and specifications.")
+    Container(domain, "Domain Layer", ".NET Class Library", "Contains domain entities, aggregate roots, value objects and business rules.")
+    Container(infrastructure, "Infrastructure Layer", ".NET Class Library", "Contains EF Core, ASP.NET Identity, JWT, repositories and external implementations.")
+    Container(contracts, "Contracts Layer", ".NET Class Library", "Contains API request and response DTOs.")
+    ContainerDb(database, "SQL Server Database", "SQL Server", "Stores application data.")
+}
+
+Rel(student, api, "Uses", "HTTPS/JSON")
+Rel(lecturer, api, "Uses", "HTTPS/JSON")
+Rel(admin, api, "Uses", "HTTPS/JSON")
+
+Rel(api, contracts, "Uses DTOs")
+Rel(api, application, "Sends commands and queries")
+Rel(application, domain, "Uses domain model")
+Rel(application, infrastructure, "Uses interfaces implemented by infrastructure", "Dependency Injection")
+Rel(infrastructure, domain, "Persists domain entities")
+Rel(infrastructure, database, "Reads/writes", "EF Core")
+
+@enduml

@@ -26,15 +26,9 @@ public class StudentRepositoryTests
             FullName = "Student Test"
         };
 
-        var student = new Student
-        {
-            Id = Guid.NewGuid(),
-            UserId = user.Id,
-            GroupName = "IC-33",
-            AbsenceCount = 0,
-            HasPenalty = false,
-            CreatedAt = DateTime.UtcNow
-        };
+        var student = Student.Create(
+            user.Id,
+            "IC-33");
 
         context.Users.Add(user);
         context.Students.Add(student);
@@ -48,5 +42,58 @@ public class StudentRepositoryTests
         result.Should().NotBeNull();
         result!.Id.Should().Be(student.Id);
         result.UserId.Should().Be(user.Id);
+        result.GroupName.Should().Be("IC-33");
+        result.AbsenceCount.Should().Be(0);
+        result.HasPenalty.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task GetByUserIdAsync_ShouldReturnStudent_WhenStudentExists()
+    {
+        var options = new DbContextOptionsBuilder<AppDbContext>()
+            .UseInMemoryDatabase(Guid.NewGuid().ToString())
+            .Options;
+
+        await using var context = new AppDbContext(options);
+
+        var student = Student.Create(
+            "student-user-id",
+            "IC-33");
+
+        context.Students.Add(student);
+        await context.SaveChangesAsync();
+
+        var repository = new StudentRepository(context);
+
+        var result = await repository.GetByUserIdAsync("student-user-id");
+
+        result.Should().NotBeNull();
+        result!.Id.Should().Be(student.Id);
+        result.UserId.Should().Be("student-user-id");
+        result.GroupName.Should().Be("IC-33");
+    }
+
+    [Fact]
+    public async Task GetByIdAsync_ShouldReturnStudent_WhenStudentExists()
+    {
+        var options = new DbContextOptionsBuilder<AppDbContext>()
+            .UseInMemoryDatabase(Guid.NewGuid().ToString())
+            .Options;
+
+        await using var context = new AppDbContext(options);
+
+        var student = Student.Create(
+            "student-user-id",
+            "IC-33");
+
+        context.Students.Add(student);
+        await context.SaveChangesAsync();
+
+        var repository = new StudentRepository(context);
+
+        var result = await repository.GetByIdAsync(student.Id);
+
+        result.Should().NotBeNull();
+        result!.Id.Should().Be(student.Id);
     }
 }

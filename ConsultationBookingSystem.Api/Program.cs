@@ -1,13 +1,18 @@
 
 using System.Diagnostics.CodeAnalysis;
+using ConsultationBookingSystem.Api.Common.Mapping;
+using ConsultationBookingSystem.Application;
 using ConsultationBookingSystem.Infrastructure;
 using Microsoft.OpenApi.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Services.AddMapping();
 builder.Services.AddControllers();
 
-builder.Services.AddInfrastructure(builder.Configuration);
+builder.Services
+    .AddApplication()
+    .AddInfrastructure(builder.Configuration);
 
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>

@@ -1,0 +1,21 @@
+@startuml SystemContext
+
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Context.puml
+
+title C4 Level 1 - System Context Diagram
+
+Person(student, "Student", "Books consultations and views own booking status.")
+Person(lecturer, "Lecturer", "Views consultation requests and marks student absence.")
+Person(admin, "Admin", "Manages users and assigns roles.")
+
+System(system, "Consultation Booking System", "Web application for booking lecturer consultations.")
+
+System_Ext(sqlServer, "SQL Server Database", "Stores users, roles, student profiles, lecturer profiles and consultations.")
+
+Rel(student, system, "Registers, logs in, creates consultation booking", "HTTPS/JSON")
+Rel(lecturer, system, "Views bookings, marks absences", "HTTPS/JSON")
+Rel(admin, system, "Creates and assigns roles", "HTTPS/JSON")
+
+Rel(system, sqlServer, "Reads and writes data", "EF Core")
+
+@enduml

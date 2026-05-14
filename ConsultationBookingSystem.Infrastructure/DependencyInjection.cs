@@ -44,11 +44,10 @@ public static class DependencyInjection
         services.AddScoped<ILecturerRepository, LecturerRepository>();
         services.AddScoped<IConsultationRepository, ConsultationRepository>();
         services.AddScoped<IUnitOfWork, UnitOfWork>();
-        services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<ICurrentUserService, CurrentUserService>();
         services.AddScoped<IUserLookupService, UserLookupService>();
-        services.AddScoped<IRoleService, RoleService>();
-        services.AddScoped<IBookingService, BookingService>();
+        services.AddScoped<IIdentityService, IdentityService>();
+        services.AddScoped<IRoleIdentityService, RoleIdentityService>();
         services.AddScoped<ICountPriorityService, CountPriorityService>();
         
         var jwtSettings = configuration

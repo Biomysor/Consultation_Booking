@@ -21,8 +21,4 @@
     <ProjectReference Include="..\ConsultationBookingSystem.Infrastructure\ConsultationBookingSystem.Infrastructure.csproj" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Folder Include="Common\" />
-  </ItemGroup>
-
 </Project>

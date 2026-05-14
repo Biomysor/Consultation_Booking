@@ -1,0 +1,75 @@
+@startuml UML_Component_Diagram
+
+title UML Component Diagram - Consultation Booking System
+
+package "ConsultationBookingSystem.Api" {
+    [AuthenticateController]
+    [RoleController]
+    [BookingController]
+}
+
+package "ConsultationBookingSystem.Contracts" {
+    [Authentication DTOs]
+    [Role DTOs]
+    [Booking DTOs]
+}
+
+package "ConsultationBookingSystem.Application" {
+    [Commands]
+    [Queries]
+    [Handlers]
+    [Repository Interfaces]
+    [Identity Interfaces]
+    [Ardalis Specifications]
+}
+
+package "ConsultationBookingSystem.Domain" {
+    [Student]
+    [Lecturer]
+    [Consultation]
+    [ConsultationSlot]
+    [Entity]
+    [AggregateRoot]
+    [ValueObject]
+}
+
+package "ConsultationBookingSystem.Infrastructure" {
+    [AppDbContext]
+    [Repositories]
+    [IdentityService]
+    [RoleIdentityService]
+    [JwtTokenGenerator]
+    [EF Core Configurations]
+}
+
+database "SQL Server Database" as DB
+
+[AuthenticateController] --> [Authentication DTOs]
+[RoleController] --> [Role DTOs]
+[BookingController] --> [Booking DTOs]
+
+[AuthenticateController] --> [Commands]
+[RoleController] --> [Commands]
+[BookingController] --> [Commands]
+[BookingController] --> [Queries]
+
+[Handlers] --> [Repository Interfaces]
+[Handlers] --> [Identity Interfaces]
+[Handlers] --> [Ardalis Specifications]
+[Handlers] --> [Student]
+[Handlers] --> [Lecturer]
+[Handlers] --> [Consultation]
+
+[Repositories] ..|> [Repository Interfaces]
+[IdentityService] ..|> [Identity Interfaces]
+[RoleIdentityService] ..|> [Identity Interfaces]
+
+[Repositories] --> [AppDbContext]
+[AppDbContext] --> DB
+
+[Student] --|> [Entity]
+[Lecturer] --|> [Entity]
+[Consultation] --|> [AggregateRoot]
+[AggregateRoot] --|> [Entity]
+
+@enduml

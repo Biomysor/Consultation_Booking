@@ -1,7 +1,11 @@
-﻿using ConsultationBookingSystem.Application.Authentication.Roles;
-using ConsultationBookingSystem.Application.Interfaces.Authinticate;
+﻿using ConsultationBookingSystem.Application.Interfaces.Authinticate;
+using ConsultationBookingSystem.Application.Roles.AddRole.Command;
+using ConsultationBookingSystem.Application.Roles.AssignRole.Command;
+using ConsultationBookingSystem.Contracts.Role;
 using ConsultationBookingSystem.Domain.UserRole;
 using ConsultationBookingSystem.Infrastructure.Identity;
+using MapsterMapper;
+using MediatR;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 
@@ -11,11 +15,13 @@ namespace ConsultationBookingSystem.Api.Controllers;
 [Route("roles")]
 public class RoleController : ControllerBase
 {
-    private readonly IRoleService _roleService;
+    private readonly IMapper _mapper;
+    private readonly ISender _sender;
 
-    public RoleController(IRoleService roleService)
+    public RoleController(IMapper mapper, ISender sender)
     {
-        _roleService = roleService;
+        _mapper = mapper;
+        _sender = sender;
     }
 
     [HttpPost("add-role")]
@@ -23,7 +29,8 @@ public class RoleController : ControllerBase
     {
         try
         {
-            var result = await _roleService.AddRoleAsync(request);
+            var command = _mapper.Map<AddRoleCommand>(request);
+            var result = await _sender.Send(command);
             return Ok(result);
         }
         catch (InvalidOperationException ex)
@@ -40,7 +47,8 @@ public class RoleController : ControllerBase
     {
         try
         {
-            var result = await _roleService.AssignRoleAsync(request);
+            var command = _mapper.Map<AssignRoleCommand>(request);
+            var result = await _sender.Send(command);
             return Ok(result);
         }
         catch (InvalidOperationException ex)
