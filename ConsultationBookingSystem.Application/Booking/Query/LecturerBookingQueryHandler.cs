@@ -1,4 +1,5 @@
 ﻿using ConsultationBookingSystem.Application.Booking.Common;
+using ConsultationBookingSystem.Application.Common.Interfaces.Services.Cache;
 using ConsultationBookingSystem.Application.Interfaces.Repositories;
 using ConsultationBookingSystem.Application.Interfaces.Services.User;
 using ConsultationBookingSystem.Application.Specifications.Consultations;
@@ -13,16 +14,18 @@ public class LecturerBookingQueryHandler : IRequestHandler<LecturerBookingQuery,
     private readonly IConsultationRepository _consultationRepository;
     private readonly ICurrentUserService _currentUserService;
     private readonly IUserLookupService _userLookupService;
+    private readonly ICacheService _cacheService;
 
     public LecturerBookingQueryHandler(ICurrentUserService currentUserService, ILecturerRepository lecturerRepository,
         IStudentRepository studentRepository, IUserLookupService userLookupService,
-        IConsultationRepository consultationRepository)
+        IConsultationRepository consultationRepository, ICacheService cacheService)
     {
         _currentUserService = currentUserService;
         _lecturerRepository = lecturerRepository;
         _studentRepository = studentRepository;
         _userLookupService = userLookupService;
         _consultationRepository = consultationRepository;
+        _cacheService = cacheService;
     }
 
     public async Task<List<LecturerBookingResult>> Handle(LecturerBookingQuery request,
@@ -40,6 +43,16 @@ public class LecturerBookingQueryHandler : IRequestHandler<LecturerBookingQuery,
         if (lecturer is null)
         {
             throw new InvalidOperationException("Lecturer profile not found.");
+        }
+        var cacheKey = $"lecturer-bookings:{lecturer.Id}";
+
+        var cachedBookings = await _cacheService.GetAsync<List<LecturerBookingResult>>(
+            cacheKey,
+            cancellationToken);
+
+        if (cachedBookings is not null)
+        {
+            return cachedBookings;
         }
 
         var specification = new LecturerBookingsByPrioritySpecification(lecturer.Id);
@@ -71,7 +84,13 @@ public class LecturerBookingQueryHandler : IRequestHandler<LecturerBookingQuery,
                 consultation.Priority
             ));
         }
-
+        
+        await _cacheService.SetAsync(
+            cacheKey,
+            result,
+            TimeSpan.FromMinutes(2),
+            cancellationToken);
+        
         return result;
     }
 }

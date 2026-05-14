@@ -1,4 +1,5 @@
 ﻿using ConsultationBookingSystem.Application.Booking.Common;
+using ConsultationBookingSystem.Application.Common.Interfaces.Services.Cache;
 using ConsultationBookingSystem.Application.Interfaces.Booking;
 using ConsultationBookingSystem.Application.Interfaces.Repositories;
 using ConsultationBookingSystem.Application.Interfaces.Services.User;
@@ -15,11 +16,11 @@ public class BookingCommandHandler : IRequestHandler<BookingCommand, BookingResu
     private readonly IUnitOfWork _unitOfWork;
     private readonly ICountPriorityService _countPriorityService;
     private readonly ICurrentUserService _currentUserService;
-
+    private readonly  ICacheService _cacheService;
 
     public BookingCommandHandler(IStudentRepository studentRepository, ILecturerRepository lecturerRepository,
         IConsultationRepository consultationRepository, ICountPriorityService countPriorityService,
-        IUnitOfWork unitOfWork, ICurrentUserService currentUserService)
+        IUnitOfWork unitOfWork, ICurrentUserService currentUserService, ICacheService cacheService)
     {
         _studentRepository = studentRepository;
         _lecturerRepository = lecturerRepository;
@@ -27,6 +28,7 @@ public class BookingCommandHandler : IRequestHandler<BookingCommand, BookingResu
         _countPriorityService = countPriorityService;
         _unitOfWork = unitOfWork;
         _currentUserService = currentUserService;
+        _cacheService = cacheService;
     }
 
     public async Task<BookingResult> Handle(BookingCommand command, CancellationToken cancellationToken)
@@ -67,6 +69,10 @@ public class BookingCommandHandler : IRequestHandler<BookingCommand, BookingResu
 
         await _consultationRepository.AddAsync(consultation);
         await _unitOfWork.SaveChangesAsync();
+        
+        await _cacheService.RemoveAsync(
+            $"lecturer-bookings:{lecturer.Id}",
+            cancellationToken);
 
         return new BookingResult(
             consultation.Id,

@@ -1,4 +1,6 @@
 ﻿using System.Text;
+using ConsultationBookingSystem.Application.Common.Interfaces.ImportExport;
+using ConsultationBookingSystem.Application.Common.Interfaces.Services.Cache;
 using ConsultationBookingSystem.Application.Interfaces.Authinticate;
 using ConsultationBookingSystem.Application.Interfaces.Booking;
 using ConsultationBookingSystem.Application.Interfaces.Repositories;
@@ -9,6 +11,8 @@ using ConsultationBookingSystem.Infrastructure.Persistence;
 using ConsultationBookingSystem.Infrastructure.Repositories;
 using ConsultationBookingSystem.Infrastructure.Services.Authintication;
 using ConsultationBookingSystem.Infrastructure.Services.Booking;
+using ConsultationBookingSystem.Infrastructure.Services.Caching;
+using ConsultationBookingSystem.Infrastructure.Services.ImportExport;
 using ConsultationBookingSystem.Infrastructure.Services.User;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
@@ -49,6 +53,8 @@ public static class DependencyInjection
         services.AddScoped<IIdentityService, IdentityService>();
         services.AddScoped<IRoleIdentityService, RoleIdentityService>();
         services.AddScoped<ICountPriorityService, CountPriorityService>();
+        services.AddScoped<IConsultationImportExportService, ConsultationImportExportService>();
+        services.AddScoped<ICacheService, RedisCacheService>();
         
         var jwtSettings = configuration
             .GetSection("JwtSettings")

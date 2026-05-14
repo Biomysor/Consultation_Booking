@@ -27,10 +27,11 @@ public class ConsultationRepository : IConsultationRepository
         DateOnly consultationDate)
     {
         return await _dbContext.Consultations
-            .FirstOrDefaultAsync(c =>
-                c.StudentId == studentId &&
-                c.LecturerId == lecturerId &&
-                c.ConsultationDate == consultationDate);
+            .AsNoTracking()
+            .Where(c => c.StudentId == studentId &&
+                        c.LecturerId == lecturerId &&
+                        c.ConsultationDate == consultationDate)
+            .FirstOrDefaultAsync();
     }
 
     public async Task<List<Consultation>> ListAsync(

@@ -1,5 +1,6 @@
 ﻿using ConsultationBookingSystem.Application.Booking;
 using ConsultationBookingSystem.Application.Booking.Command.MakeBooking;
+using ConsultationBookingSystem.Application.Common.Interfaces.Services.Cache;
 using ConsultationBookingSystem.Application.Interfaces.Booking;
 using ConsultationBookingSystem.Application.Interfaces.Repositories;
 using ConsultationBookingSystem.Application.Interfaces.Services.User;
@@ -22,6 +23,7 @@ public class BookingCommandHandlerTests
     private readonly Mock<IUnitOfWork> _unitOfWorkMock = new();
     private readonly Mock<ICountPriorityService> _countPriorityServiceMock = new();
     private readonly Mock<ICurrentUserService> _currentUserServiceMock = new();
+    private readonly Mock<ICacheService> _cacheServiceMock = new();
 
     private BookingCommandHandler CreateHandler()
     {
@@ -31,7 +33,8 @@ public class BookingCommandHandlerTests
             _consultationRepositoryMock.Object,
             _countPriorityServiceMock.Object,
             _unitOfWorkMock.Object,
-            _currentUserServiceMock.Object);
+            _currentUserServiceMock.Object,
+            _cacheServiceMock.Object);
     }
 
     [Fact]
@@ -92,6 +95,12 @@ public class BookingCommandHandlerTests
 
         _unitOfWorkMock.Verify(
             x => x.SaveChangesAsync(),
+            Times.Once);
+        
+        _cacheServiceMock.Verify(
+            x => x.RemoveAsync(
+                $"lecturer-bookings:{lecturer.Id}",
+                It.IsAny<CancellationToken>()),
             Times.Once);
     }
 

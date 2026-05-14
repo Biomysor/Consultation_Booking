@@ -1,4 +1,5 @@
 ﻿using ConsultationBookingSystem.Application.Booking.Common;
+using ConsultationBookingSystem.Application.Common.Interfaces.Services.Cache;
 using ConsultationBookingSystem.Application.Interfaces.Repositories;
 using ConsultationBookingSystem.Application.Interfaces.Services.User;
 using MediatR;
@@ -13,6 +14,7 @@ public class MarkAbsentCommandHandler : IRequestHandler<MarkAbsentCommand, MarkA
     private readonly IUnitOfWork _unitOfWork;
     private readonly ICurrentUserService _currentUserService;
     private readonly IUserLookupService _userLookupService;
+    private readonly ICacheService _cacheService;
 
     public MarkAbsentCommandHandler(
         ICurrentUserService currentUserService,
@@ -20,7 +22,7 @@ public class MarkAbsentCommandHandler : IRequestHandler<MarkAbsentCommand, MarkA
         IUserLookupService userLookupService,
         IStudentRepository studentRepository,
         IConsultationRepository consultationRepository,
-        IUnitOfWork unitOfWork)
+        IUnitOfWork unitOfWork, ICacheService cacheService)
     {
         _currentUserService = currentUserService;
         _lecturerRepository = lecturerRepository;
@@ -28,6 +30,7 @@ public class MarkAbsentCommandHandler : IRequestHandler<MarkAbsentCommand, MarkA
         _studentRepository = studentRepository;
         _consultationRepository = consultationRepository;
         _unitOfWork = unitOfWork;
+        _cacheService = cacheService;
     }
 
     public async Task<MarkAbsentResult> Handle(
@@ -81,6 +84,10 @@ public class MarkAbsentCommandHandler : IRequestHandler<MarkAbsentCommand, MarkA
         student.ApplyPenalty();
 
         await _unitOfWork.SaveChangesAsync();
+        
+        await _cacheService.RemoveAsync(
+            $"lecturer-bookings:{lecturer.Id}",
+            cancellationToken);
 
         return new MarkAbsentResult(
             studentUser.Email,

@@ -8,6 +8,7 @@ public class LecturerBookingsByPrioritySpecification : Specification<Consultatio
     public LecturerBookingsByPrioritySpecification(Guid lecturerId)
     {
         Query
+            .AsNoTracking()
             .Where(c => c.LecturerId == lecturerId)
             .OrderByDescending(c => c.Priority)
             .ThenBy(c => c.ConsultationDate)
