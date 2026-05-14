@@ -19,7 +19,6 @@ public class BookingService : IBookingService
     private readonly IUserLookupService _userLookupService;
 
     public BookingService(ICountPriorityService countPriorityService, 
-        AppDbContext context, 
         IStudentRepository studentRepository, 
         ILecturerRepository lecturerRepository, 
         IConsultationRepository consultationRepository, 

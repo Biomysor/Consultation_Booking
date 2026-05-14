@@ -21,14 +21,34 @@ public class RoleController : ControllerBase
     [HttpPost("add-role")]
     public async Task<IActionResult> AddRole([FromBody] AddRoleRequest request)
     {
-        var result = await _roleService.AddRoleAsync(request);
-        return Ok(result);
+        try
+        {
+            var result = await _roleService.AddRoleAsync(request);
+            return Ok(result);
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(new
+            {
+                message = ex.Message
+            });
+        }
     }
 
     [HttpPost("assign-role")]
     public async Task<IActionResult> AssignRole([FromBody] AssignRoleRequest request)
     {
-        var  result = await _roleService.AssignRoleAsync(request);
-        return Ok(result);
+        try
+        {
+            var result = await _roleService.AssignRoleAsync(request);
+            return Ok(result);
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(new
+            {
+                message = ex.Message
+            });
+        }
     }
 }

@@ -21,26 +21,54 @@ public class BookingController : ControllerBase
     [HttpPost("make-booking")]
     public async Task<IActionResult> Booking([FromBody] BookingRequest request)
     {
-        var result = await _bookingService.MakeBookingAsync(request);
+        try
+        {
+            var result = await _bookingService.MakeBookingAsync(request);
 
-        return Ok(result);
+            return Ok(result);
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(new
+            {
+                message = ex.Message
+            });
+        }
     }
     
     [Authorize(Roles = UserRole.Lecturer)]
     [HttpPost("mark-absent")]
     public async Task<IActionResult> MarkAbsent([FromBody] MarkAbsentRequest request)
     {
-        var result = await _bookingService.MarkAbsentAsync(request);
-
-        return Ok(result);
+        try
+        {       
+            var result = await _bookingService.MarkAbsentAsync(request);
+            return Ok(result);
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(new
+            {
+                message = ex.Message
+            });
+        }
     }
 
     [Authorize(Roles = UserRole.Lecturer)]
     [HttpGet("bookings")]
     public async Task<IActionResult> GetBookings()
     {
-        var result = await _bookingService.GetAllLecturersAsync();
-        
-        return Ok(result);
+        try
+        {
+            var result = await _bookingService.GetAllLecturersAsync();
+            return Ok(result);
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(new
+            {
+                message = ex.Message
+            });
+        }
     }
 }

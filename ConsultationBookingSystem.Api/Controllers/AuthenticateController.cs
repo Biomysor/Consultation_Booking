@@ -21,14 +21,35 @@ public class AuthenticateController : ControllerBase
     [HttpPost("register")]
     public async Task<IActionResult> Register([FromBody]RegisterRequest request)
     {
-        var responce = await _authService.Register(request);
-        return Ok(responce);
+        try
+        {
+            var response = await _authService.Register(request);
+            return Ok(response);
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(new
+            {
+                message = ex.Message
+            });
+        }
     }
 
     [HttpPost("login")]
     public async Task<IActionResult> Login([FromBody]LoginRequest request)
     {
-        var responce = await _authService.Login(request);
-        return Ok(responce);
+        try
+        {
+            var responce = await _authService.Login(request);
+            return Ok(responce);
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(new
+            {
+                message = ex.Message
+            });
+        }
+  
     }
 }

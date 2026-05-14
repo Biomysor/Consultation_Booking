@@ -1,4 +1,5 @@
-﻿using ConsultationBookingSystem.Domain.UserRole;
+﻿using System.Diagnostics.CodeAnalysis;
+using ConsultationBookingSystem.Domain.UserRole;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -6,6 +7,7 @@ namespace ConsultationBookingSystem.Api.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[ExcludeFromCodeCoverage]
 public class TestController : ControllerBase
 {
     [Authorize(Roles = UserRole.Student)]
