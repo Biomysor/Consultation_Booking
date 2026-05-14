@@ -1,0 +1,94 @@
+@startuml Lab1_Component_Diagram
+
+title Component Diagram - Consultation Booking System Lab 1
+
+package "ConsultationBookingSystem.Api" {
+    [AuthenticateController]
+    [RoleController]
+    [BookingController]
+    [TestController]
+}
+
+package "ConsultationBookingSystem.Application" {
+    [IAuthService]
+    [IRoleService]
+    [IBookingService]
+    [ICountPriorityService]
+
+    [IStudentRepository]
+    [ILecturerRepository]
+    [IConsultationRepository]
+    [IUnitOfWork]
+
+    [Request/Response DTOs]
+}
+
+package "ConsultationBookingSystem.Domain" {
+    [Student]
+    [Lecturer]
+    [Consultation]
+    [ConsultationSlot]
+    [UserRole]
+    [BookingStatus]
+    [ConsultationCategory]
+}
+
+package "ConsultationBookingSystem.Infrastructure" {
+    [AuthService]
+    [RoleService]
+    [BookingService]
+    [CountPriorityService]
+
+    [StudentRepository]
+    [LecturerRepository]
+    [ConsultationRepository]
+    [UnitOfWork]
+
+    [AppDbContext]
+    [ApplicationUser]
+    [JwtTokenGenerator]
+    [EF Core Configurations]
+}
+
+database "SQL Server Database" as DB
+
+[AuthenticateController] --> [IAuthService]
+[RoleController] --> [IRoleService]
+[BookingController] --> [IBookingService]
+[TestController] --> [UserRole]
+
+[AuthService] ..|> [IAuthService]
+[RoleService] ..|> [IRoleService]
+[BookingService] ..|> [IBookingService]
+[CountPriorityService] ..|> [ICountPriorityService]
+
+[StudentRepository] ..|> [IStudentRepository]
+[LecturerRepository] ..|> [ILecturerRepository]
+[ConsultationRepository] ..|> [IConsultationRepository]
+[UnitOfWork] ..|> [IUnitOfWork]
+
+[BookingService] --> [IStudentRepository]
+[BookingService] --> [ILecturerRepository]
+[BookingService] --> [IConsultationRepository]
+[BookingService] --> [ICountPriorityService]
+[BookingService] --> [IUnitOfWork]
+
+[RoleService] --> [IStudentRepository]
+[RoleService] --> [ILecturerRepository]
+[RoleService] --> [IUnitOfWork]
+
+[AuthService] --> [ApplicationUser]
+[AuthService] --> [JwtTokenGenerator]
+
+[StudentRepository] --> [AppDbContext]
+[LecturerRepository] --> [AppDbContext]
+[ConsultationRepository] --> [AppDbContext]
+[UnitOfWork] --> [AppDbContext]
+
+[AppDbContext] --> DB
+
+[StudentRepository] --> [Student]
+[LecturerRepository] --> [Lecturer]
+[ConsultationRepository] --> [Consultation]
+
+@enduml

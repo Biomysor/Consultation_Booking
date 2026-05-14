@@ -1,0 +1,34 @@
+@startuml Lab1_Use_Case_Diagram
+
+left to right direction
+
+actor Student
+actor Lecturer
+actor Admin
+
+rectangle "Consultation Booking System" {
+    usecase "Register" as UC1
+    usecase "Login" as UC2
+    usecase "Create consultation booking" as UC3
+    usecase "View lecturer bookings" as UC4
+    usecase "Mark student as absent" as UC5
+    usecase "Add role" as UC6
+    usecase "Assign role" as UC7
+    usecase "Calculate booking priority" as UC8
+}
+
+Student --> UC1
+Student --> UC2
+Student --> UC3
+
+Lecturer --> UC2
+Lecturer --> UC4
+Lecturer --> UC5
+
+Admin --> UC2
+Admin --> UC6
+Admin --> UC7
+
+UC3 ..> UC8 : <<include>>
+
+@enduml

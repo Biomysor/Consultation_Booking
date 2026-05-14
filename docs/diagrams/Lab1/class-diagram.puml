@@ -1,0 +1,133 @@
+@startuml Lab1_Class_Diagram
+
+title Class Diagram - Consultation Booking System Lab 1
+
+class ApplicationUser {
+    +string Id
+    +string FullName
+    +string Email
+    +string UserName
+}
+
+class Student {
+    +Guid Id
+    +string UserId
+    +string FullName
+    +string GroupName
+    +int AbsenceCount
+    +bool HasPenalty
+    +DateTime CreatedAt
+}
+
+class Lecturer {
+    +Guid Id
+    +string UserId
+    +string FullName
+    +string Department
+    +DateTime CreatedAt
+}
+
+class Consultation {
+    +Guid Id
+    +Guid StudentId
+    +Guid LecturerId
+    +DateOnly ConsultationDate
+    +int DurationMinutes
+    +ConsultationCategory Category
+    +BookingStatus Status
+    +int Priority
+    +DateTime CreatedAt
+}
+
+class ConsultationSlot {
+    +Guid Id
+    +Guid LecturerId
+    +DateTime StartTime
+    +DateTime EndTime
+    +bool IsAvailable
+}
+
+enum ConsultationCategory {
+    Theory
+    LabCodeReview
+    LabPassing
+}
+
+enum BookingStatus {
+    Pending
+    Confirmed
+    Cancelled
+    Completed
+    Absent
+}
+
+class AuthService {
+    +Register(RegisterRequest) AuthenticationResult
+    +Login(LoginRequest) AuthenticationResult
+}
+
+class RoleService {
+    +AddRole(AddRoleRequest) RoleResult
+    +AssignRole(AssignRoleRequest) RoleResult
+}
+
+class BookingService {
+    +MakeBooking(BookingRequest) BookingResult
+    +MarkAbsent(MarkAbsentRequest) MarkAbsentResult
+    +GetAllLecturers() List<LecturerBookingResponse>
+}
+
+class CountPriorityService {
+    +CountPriority(category, durationMinutes, hasPenalty) int
+}
+
+class StudentRepository {
+    +GetByIdAsync(Guid) Student
+    +GetByUserIdAsync(string) Student
+    +GetByEmailAsync(string) Student
+    +AddAsync(Student)
+}
+
+class LecturerRepository {
+    +GetByIdAsync(Guid) Lecturer
+    +GetByUserIdAsync(string) Lecturer
+    +GetByEmailAsync(string) Lecturer
+    +AddAsync(Lecturer)
+}
+
+class ConsultationRepository {
+    +AddAsync(Consultation)
+    +GetByStudentLecturerAndDateAsync(Guid, Guid, DateOnly) Consultation
+    +GetByLecturerIdOrderedByPriorityAsync(Guid) List<Consultation>
+}
+
+class UnitOfWork {
+    +SaveChangesAsync() int
+}
+
+ApplicationUser "1" --> "0..1" Student : Identity profile
+ApplicationUser "1" --> "0..1" Lecturer : Identity profile
+
+Student "1" --> "0..*" Consultation : bookings
+Lecturer "1" --> "0..*" Consultation : bookings
+Lecturer "1" --> "0..*" ConsultationSlot : slots
+
+Consultation --> ConsultationCategory
+Consultation --> BookingStatus
+
+AuthService --> ApplicationUser
+RoleService --> StudentRepository
+RoleService --> LecturerRepository
+RoleService --> UnitOfWork
+
+BookingService --> StudentRepository
+BookingService --> LecturerRepository
+BookingService --> ConsultationRepository
+BookingService --> CountPriorityService
+BookingService --> UnitOfWork
+
+StudentRepository --> Student
+LecturerRepository --> Lecturer
+ConsultationRepository --> Consultation
+
+@enduml
